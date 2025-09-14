@@ -68,7 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Call the resume optimization microservice
       const response = await fetch('https://y22cs13.app.n8n.cloud/webhook/0383f4f4-7392-4367-87d2-4638f6481ee9', {
         method: 'POST',
-        body: formData,
+        body: formData as any,
         headers: formData.getHeaders(),
       });
 

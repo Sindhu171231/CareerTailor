@@ -22,14 +22,28 @@ export default function DownloadButton({
     setIsDownloading(true);
     console.log('Download started for:', filename);
     
-    // Simulate download process
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // In a real implementation, this would handle the actual PDF download
-    // For demo purposes, we'll simulate the process
     try {
-      // Create a blob URL for download simulation
-      const blob = new Blob([resumeData], { type: 'application/pdf' });
+      // If resumeData is a base64 PDF or binary data, handle accordingly
+      let blob: Blob;
+      
+      if (resumeData.startsWith('data:application/pdf;base64,')) {
+        // Handle base64 PDF data
+        const base64Data = resumeData.split(',')[1];
+        const binaryData = atob(base64Data);
+        const bytes = new Uint8Array(binaryData.length);
+        for (let i = 0; i < binaryData.length; i++) {
+          bytes[i] = binaryData.charCodeAt(i);
+        }
+        blob = new Blob([bytes], { type: 'application/pdf' });
+      } else if (resumeData.startsWith('%PDF')) {
+        // Handle raw PDF data
+        blob = new Blob([resumeData], { type: 'application/pdf' });
+      } else {
+        // Handle text content - convert to PDF-like format
+        // In a real app, you'd want to use a proper PDF generation library
+        blob = new Blob([resumeData], { type: 'text/plain' });
+      }
+      
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.style.display = 'none';
@@ -37,6 +51,7 @@ export default function DownloadButton({
       a.download = filename;
       document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       
       setDownloaded(true);
